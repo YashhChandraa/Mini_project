@@ -1,0 +1,115 @@
+#include <stdio.h>
+
+int n, bt[20], wt_fcfs[20], tat_fcfs[20];
+int wt_sjf[20], tat_sjf[20], temp_bt[20], p[20];
+
+void inputData() {
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+
+    for (int i = 0; i < n; i++) {
+        printf("Enter burst time for process P%d: ", i + 1);
+        scanf("%d", &bt[i]);
+        temp_bt[i] = bt[i];
+        p[i] = i;
+    }
+}
+
+void fcfs() {
+    wt_fcfs[0] = 0;
+    for (int i = 1; i < n; i++) {
+        wt_fcfs[i] = wt_fcfs[i - 1] + bt[i - 1];
+    }
+
+    for (int i = 0; i < n; i++) {
+        tat_fcfs[i] = wt_fcfs[i] + bt[i];
+    }
+
+    printf("\n--- FCFS Scheduling ---\n");
+    for (int i = 0; i < n; i++) {
+        printf("P%d WT=%d TAT=%d\n", i + 1, wt_fcfs[i], tat_fcfs[i]);
+    }
+}
+
+void sjf() {
+    int i, j;
+
+    // Sorting based on burst time
+    for (i = 0; i < n; i++) {
+        for (j = i + 1; j < n; j++) {
+            if (temp_bt[i] > temp_bt[j]) {
+                int t = temp_bt[i];
+                temp_bt[i] = temp_bt[j];
+                temp_bt[j] = t;
+
+                int temp = p[i];
+                p[i] = p[j];
+                p[j] = temp;
+            }
+        }
+    }
+
+    wt_sjf[0] = 0;
+    for (i = 1; i < n; i++) {
+        wt_sjf[i] = wt_sjf[i - 1] + temp_bt[i - 1];
+    }
+
+    for (i = 0; i < n; i++) {
+        tat_sjf[i] = wt_sjf[i] + temp_bt[i];
+    }
+
+    printf("\n--- SJF Scheduling ---\n");
+    for (i = 0; i < n; i++) {
+        printf("P%d WT=%d TAT=%d\n", p[i] + 1, wt_sjf[i], tat_sjf[i]);
+    }
+}
+
+void compare() {
+    float avg_wt_fcfs = 0, avg_tat_fcfs = 0;
+    float avg_wt_sjf = 0, avg_tat_sjf = 0;
+
+    for (int i = 0; i < n; i++) {
+        avg_wt_fcfs += wt_fcfs[i];
+        avg_tat_fcfs += tat_fcfs[i];
+        avg_wt_sjf += wt_sjf[i];
+        avg_tat_sjf += tat_sjf[i];
+    }
+
+    avg_wt_fcfs /= n;
+    avg_tat_fcfs /= n;
+    avg_wt_sjf /= n;
+    avg_tat_sjf /= n;
+
+    printf("\n--- Comparison ---\n");
+    printf("FCFS Avg WT = %.2f, Avg TAT = %.2f\n", avg_wt_fcfs, avg_tat_fcfs);
+    printf("SJF Avg WT = %.2f, Avg TAT = %.2f\n", avg_wt_sjf, avg_tat_sjf);
+
+    if (avg_wt_sjf < avg_wt_fcfs)
+        printf("SJF performs better (lower waiting time).\n");
+    else
+        printf("FCFS performs better.\n");
+}
+
+int main() {
+    int choice;
+
+    while (1) {
+        printf("\n===== CPU Scheduling Menu =====\n");
+        printf("1. Input Data\n");
+        printf("2. Execute FCFS\n");
+        printf("3. Execute SJF\n");
+        printf("4. Compare\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: inputData(); break;
+            case 2: fcfs(); break;
+            case 3: sjf(); break;
+            case 4: compare(); break;
+            case 5: return 0;
+            default: printf("Invalid choice!\n");
+        }
+    }
+}
